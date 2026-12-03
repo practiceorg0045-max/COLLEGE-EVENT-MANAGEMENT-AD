@@ -1,0 +1,7 @@
+
+__pycache__/
+*.pyc
+college_events.db
+.env
+venv/
+.venv/
