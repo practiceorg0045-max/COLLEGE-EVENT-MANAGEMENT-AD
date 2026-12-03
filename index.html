@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusConnect | College Event Management</title>
+    <link rel="stylesheet" href="/assets/style.css">
+    <script src="/assets/script.js" defer></script>
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="logo">Campus<span>Connect.</span></a>
+
+    <nav>
+        <a href="/">Home</a>
+        <a href="/#events">Events</a>
+        <a href="/#about">About</a>
+
+        {% if session.get('user_id') %}
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout" class="nav-button">Logout</a>
+        {% else %}
+            <a href="/login">Login</a>
+            <a href="/register" class="nav-button">Join Us</a>
+        {% endif %}
+    </nav>
+</header>
+
+<div class="messages">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+{% if page == "home" %}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="tagline">YOUR CAMPUS. YOUR EVENTS.</span>
+        <h1>Discover Events.<br><span>Create Memories.</span></h1>
+        <p>
+            Explore exciting college events, participate in activities
+            and make your campus life unforgettable.
+        </p>
+        <a href="#events" class="btn">Explore Events →</a>
+    </div>
+
+    <div class="hero-art">
+        <div class="art-circle">🎓</div>
+        <div class="art-label">LEARN • CONNECT • CELEBRATE</div>
+    </div>
+</section>
+
+<section class="features" id="about">
+    <div class="feature">
+        <span>🎯</span>
+        <h3>Discover Events</h3>
+        <p>Find exciting events happening on your campus.</p>
+    </div>
+
+    <div class="feature">
+        <span>📝</span>
+        <h3>Easy Registration</h3>
+        <p>Register for your favourite events online.</p>
+    </div>
+
+    <div class="feature">
+        <span>🤝</span>
+        <h3>Connect Together</h3>
+        <p>Participate and create unforgettable memories.</p>
+    </div>
+</section>
+
+<section class="section" id="events">
+    <div class="section-heading">
+        <span class="tagline">EXPLORE YOUR CAMPUS</span>
+        <h2>Upcoming Events</h2>
+        <p>Find your next campus experience.</p>
+    </div>
+
+    <div class="event-grid">
+        {% for event in events %}
+        <article class="event-card">
+            <span class="category">{{ event.category }}</span>
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.description }}</p>
+            <div class="event-info">📅 {{ event.date }}</div>
+            <div class="event-info">📍 {{ event.venue }}</div>
+
+            {% if session.get('user_id') and session.get('role') == 'student' %}
+                <form action="/register_event/{{ event.id }}" method="POST">
+                    <button class="btn" type="submit">Register Now</button>
+                </form>
+            {% elif not session.get('user_id') %}
+                <a href="/login" class="btn">Login to Register</a>
+            {% else %}
+                <a href="/dashboard" class="btn">Manage Events</a>
+            {% endif %}
+        </article>
+        {% else %}
+        <div class="empty-state">
+            <span>📅</span>
+            <h3>No upcoming events</h3>
+            <p>New college events will appear here.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="cta">
+    <h2>Ready to be part of something exciting?</h2>
+    <p>Join CampusConnect and explore campus activities.</p>
+    <a href="/register" class="btn">Create Your Account</a>
+</section>
+
+{% elif page == "login" %}
+
+<section class="auth-section">
+    <div class="auth-box">
+        <span class="tagline">WELCOME BACK</span>
+        <h2>Login to Your Account</h2>
+        <p>Access your college events and dashboard.</p>
+
+        <form action="/login" method="POST">
+            <label>Email Address</label>
+            <input type="email" name="email"
+                   placeholder="Enter your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Enter password" required>
+
+            <button type="submit" class="btn full-btn">Login</button>
+        </form>
+
+        <p class="auth-bottom">
+            Don't have an account? <a href="/register">Register here</a>
+        </p>
+    </div>
+</section>
+
+{% elif page == "register" %}
+
+<section class="auth-section">
+    <div class="auth-box">
+        <span class="tagline">JOIN OUR CAMPUS</span>
+        <h2>Create Student Account</h2>
+        <p>Register to explore and participate in events.</p>
+
+        <form action="/register" method="POST">
+            <label>Full Name</label>
+            <input type="text" name="name" maxlength="100"
+                   placeholder="Your full name" required>
+
+            <label>Email Address</label>
+            <input type="email" name="email" maxlength="150"
+                   placeholder="Your email" required>
+
+            <label>Password</label>
+            <input type="password" name="password" minlength="8"
+                   placeholder="Minimum 8 characters" required>
+
+            <button type="submit" class="btn full-btn">
+                Create Account
+            </button>
+        </form>
+
+        <p class="auth-bottom">
+            Already have an account? <a href="/login">Login here</a>
+        </p>
+    </div>
+</section>
+
+{% elif page == "dashboard" %}
+
+<section class="section dashboard">
+    <span class="tagline">CAMPUSCONNECT PORTAL</span>
+    <h1>Welcome, {{ session.get('name') }}!</h1>
+    <p>Your account: {{ session.get('role')|title }}</p>
+
+    {% if session.get('role') == 'admin' %}
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span>👨‍🎓</span>
+            <h2>{{ total_users }}</h2>
+            <p>Total Students</p>
+        </div>
+
+        <div class="stat-card">
+            <span>🎉</span>
+            <h2>{{ total_events }}</h2>
+            <p>Total Events</p>
+        </div>
+
+        <div class="stat-card">
+            <span>📝</span>
+            <h2>{{ total_registrations }}</h2>
+            <p>Registrations</p>
+        </div>
+    </div>
+
+    <div class="admin-form">
+        <h2>Create New Event</h2>
+
+        <form action="/add_event" method="POST">
+            <label>Event Name</label>
+            <input type="text" name="title" maxlength="150" required>
+
+            <label>Description</label>
+            <textarea name="description" maxlength="1000" required></textarea>
+
+            <label>Event Date</label>
+            <input type="date" name="date" min="{{ today }}" required>
+
+            <label>Venue</label>
+            <input type="text" name="venue" maxlength="150" required>
+
+            <label>Category</label>
+            <select name="category" required>
+                <option value="Technical">Technical</option>
+                <option value="Cultural">Cultural</option>
+                <option value="Sports">Sports</option>
+                <option value="Workshop">Workshop</option>
+                <option value="Academic">Academic</option>
+            </select>
+
+            <button class="btn" type="submit">+ Add Event</button>
+        </form>
+    </div>
+
+    <h2>Manage Events</h2>
+
+    <div class="event-grid">
+        {% for event in events %}
+        <article class="event-card">
+            <span class="category">{{ event.category }}</span>
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.date }} | {{ event.venue }}</p>
+            <p>Participants: {{ event.participants }}</p>
+
+            <form action="/delete_event/{{ event.id }}"
+                  method="POST" class="delete-form">
+                <button class="delete-btn" type="submit">
+                    Delete Event
+                </button>
+            </form>
+        </article>
+        {% else %}
+        <p>No events have been created.</p>
+        {% endfor %}
+    </div>
+
+    {% else %}
+
+    <div class="section-heading">
+        <h2>Explore Available Events</h2>
+    </div>
+
+    <div class="event-grid">
+        {% for event in events %}
+        <article class="event-card">
+            <span class="category">{{ event.category }}</span>
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.description }}</p>
+            <div class="event-info">📅 {{ event.date }}</div>
+            <div class="event-info">📍 {{ event.venue }}</div>
+
+            {% if event.registered %}
+            <form action="/cancel_registration/{{ event.id }}"
+                  method="POST" class="cancel-form">
+                <button class="delete-btn" type="submit">
+                    Cancel Registration
+                </button>
+            </form>
+            {% else %}
+            <form action="/register_event/{{ event.id }}" method="POST">
+                <button class="btn" type="submit">Register Now</button>
+            </form>
+            {% endif %}
+        </article>
+        {% else %}
+        <p>No events available.</p>
+        {% endfor %}
+    </div>
+
+    <h2 class="registered-heading">My Registered Events</h2>
+
+    <div class="event-grid">
+        {% for event in registrations %}
+        <article class="event-card">
+            <span class="category">{{ event.category }}</span>
+            <h3>{{ event.title }}</h3>
+            <p>📅 {{ event.date }}</p>
+            <p>📍 {{ event.venue }}</p>
+        </article>
+        {% else %}
+        <p>You haven't registered for any events yet.</p>
+        {% endfor %}
+    </div>
+
+    {% endif %}
+</section>
+
+{% endif %}
+
+<footer>
+    <a href="/" class="logo footer-logo">Campus<span>Connect.</span></a>
+    <p>College Event Management System</p>
+    <p>© 2026 CampusConnect. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
